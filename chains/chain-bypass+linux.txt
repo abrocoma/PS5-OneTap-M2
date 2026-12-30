@@ -1,0 +1,3 @@
+# bypass + m2loader, no wait between pushes
+autoloader.elf
+m2loader.elf

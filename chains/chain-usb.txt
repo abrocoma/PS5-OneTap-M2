@@ -1,0 +1,3 @@
+# USB loader only. Boots Linux from a plugged-in CachyOS USB drive.
+# No M.2 bypass needed — USB is accessed via /mnt/usb*, independent of the rejected drive.
+usbloader.elf

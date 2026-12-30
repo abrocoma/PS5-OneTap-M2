@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=BluDroid Chain Switcher
+Comment=Switch BluDroid chain mode on phone via adb
+Exec=python3 /opt/ps5-onetap-m2/switcher/bludroid-chain.py
+Icon=input-tablet
+Terminal=false
+Categories=Utility;

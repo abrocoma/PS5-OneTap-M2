@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+binaries/*.elf
+binaries/*.apk

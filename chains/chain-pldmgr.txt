@@ -1,0 +1,3 @@
+# Standard jailbreak only: push itsPLK autoloader -> pldmgr on PS5 (reads /data/pldmgr/autoload.txt).
+# No M.2 bypass. For a normal boot (no rejected drive).
+autoloader-std.elf

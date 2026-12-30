@@ -1,0 +1,64 @@
+--- app/blu_autoload.py.orig
++++ app/blu_autoload.py
+@@ -316,8 +316,35 @@
+               "(kernel memory settle)")
+         time.sleep(args.payload_delay)
+ 
+-    # 3a) autoloader mode (default): push ONE file; the PS5 does the rest
++    # 3a) autoloader mode (default): push ONE file (or a chain.txt sequence)
+     if not args.use_config:
++        script_dir_local = os.path.dirname(os.path.abspath(__file__))
++        chain_path = os.path.join(script_dir_local, "chain.txt")
++        if os.path.isfile(chain_path):
++            print(f"[*] chain.txt found: pushing a sequence of ELFs")
++            chain_dir = script_dir_local
++            with open(chain_path) as fh:
++                for raw in fh:
++                    line = raw.strip()
++                    if not line or line.startswith("#"):
++                        continue
++                    if line.startswith("!"):
++                        try:
++                            ms = int(line[1:])
++                        except ValueError:
++                            continue
++                        print(f"    ... waiting {ms} ms")
++                        time.sleep(ms / 1000.0)
++                        continue
++                    path = line if os.path.isabs(line) else os.path.join(chain_dir, line)
++                    if not os.path.isfile(path):
++                        print(f"    [-] missing: {path}")
++                        continue
++                    print(f"[*] Pushing {os.path.basename(path)} -> {args.target_ip}:{args.elfldr_port}")
++                    if not push_payload(args.target_ip, args.elfldr_port, path):
++                        print(f"    [-] push failed for {os.path.basename(path)} (elfldr gone?)")
++                        return False
++            return True
+         if not os.path.isfile(args.autoloader):
+             print(f"[-] autoloader not found: {args.autoloader}")
+             return False
+@@ -352,6 +379,24 @@
+     print(f"Interface: {args.iface}")
+     print(f"Exploit: {'skip' if args.skip_exploit else args.exploit_path}")
+     if not args.use_config:
++        script_dir_local = os.path.dirname(os.path.abspath(__file__))
++        chain_path = os.path.join(script_dir_local, "chain.txt")
++        if os.path.isfile(chain_path):
++            print(f"Mode: chain.txt -> {chain_path}")
++            with open(chain_path) as fh:
++                for raw in fh:
++                    line = raw.strip()
++                    if not line or line.startswith("#"):
++                        continue
++                    if line.startswith("!"):
++                        try: ms=int(line[1:])
++                        except ValueError: continue
++                        print(f"  wait {ms} ms")
++                        continue
++                    path = line if os.path.isabs(line) else os.path.join(script_dir_local, line)
++                    mark = "ok" if os.path.isfile(path) else "MISSING"
++                    print(f"  push {path}  [{mark}]")
++            return
+         print(f"Mode: autoloader -> push {args.autoloader} "
+               f"[{'ok' if os.path.isfile(args.autoloader) else 'MISSING'}]")
+         print("Then on the PS5: autoloader -> pldmgr -> /data/pldmgr/autoload.txt")
