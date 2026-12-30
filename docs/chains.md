@@ -10,7 +10,6 @@ Chain files live on the phone at `/data/local/tmp/ps5onetap/chains/`. Switch by 
 |---|---|---|---|
 | `chain-bypass+linux.txt` | bypass → m2loader | rejected M.2 (Gen3/Gen4) → straight into Linux | 7.00–13.60 |
 | `chain-bypass+pldmgr.txt` | bypass → pldmgr | rejected M.2, then Payload Manager on the PS5 | 7.00–13.60 |
-| `chain-bypass-only.txt` | bypass only | unlock a rejected M.2, then push a payload by hand | 7.00–13.60 |
 | `chain-linux.txt` | m2loader (no bypass) | PS5-accepted/formatted M.2 → Linux | 2.00–13.60 |
 | `chain-usb.txt` | usbloader | Linux from a flashed CachyOS USB drive | 2.00–13.60 |
 | `chain-pldmgr.txt` | autoloader-std → pldmgr | normal jailbreak, no bypass | 2.00–13.60 |
@@ -35,14 +34,6 @@ autoloader-std.elf
 ```
 
 - Fires the bypass; the console boots normally, then after a short delay `autoloader-std.elf` starts pldmgr so you can launch payloads (e.g. testflasher) from the PS5 screen. Tune the `!3000` delay if pldmgr doesn't appear.
-
-## chain-bypass-only.txt
-
-```
-autoloader.elf
-```
-
-- Fires the bypass and stops, leaving the modified `wobkot-elfldr` listening on 9021. Push the next payload by hand, e.g. from a PC: `nc -q0 <PS5_IP> 9021 < testflasher.elf`.
 
 ## chain-linux.txt
 
