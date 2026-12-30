@@ -46,12 +46,14 @@ def current_chain():
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("BluDroid Chain Switcher")
+        self.title("PS5-OneTap-M2")
         self.geometry("520x370")
         self.resizable(False, False)
 
-        ttk.Label(self, text="BluDroid Chain Switcher",
-                  font=("Sans", 16, "bold")).pack(pady=(12, 2))
+        ttk.Label(self, text="PS5-OneTap-M2",
+                  font=("Sans", 18, "bold")).pack(pady=(10, 0))
+        ttk.Label(self, text="One-tap Linux on a rejected M.2 — from your phone",
+                  foreground="#555").pack(pady=(0, 4))
         self.status = ttk.Label(self, text="Checking phone…", foreground="gray")
         self.status.pack()
 
@@ -94,7 +96,7 @@ class App(tk.Tk):
                 self.set_enabled(False)
                 self.active.configure(text="Active: (no phone)")
                 return
-            self.status.configure(text=f"Phone: {dev}", foreground="#070")
+            self.status.configure(text="Phone connected", foreground="#070")
             self.set_enabled(True)
             self.active.configure(text=f"Active: {current_chain()}")
         threading.Thread(target=work, daemon=True).start()
