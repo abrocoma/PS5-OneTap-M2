@@ -4,7 +4,7 @@
 
 Works for Gen3 and Gen4 M.2 drives the PS5 refuses as "incompatible", on firmware up to 13.60. Also includes a standard phone-jailbreak chain and a USB-boot chain for normal use.
 
-![how it works: phone → PS5](docs/flow.png)
+![Chain switcher app](docs/images/switcher.png)
 
 ## What this is
 
