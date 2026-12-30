@@ -14,9 +14,9 @@ BK  = "/data/local/tmp/ps5onetap/chains"
 CHAINS = [
     ("JB + Bypass + M2 Linux boot", "chain-bypass+linux.txt", "rejected M.2 (Gen3 or Gen4) · fw 7.00–13.60"),
     ("JB + Bypass + Pldmgr", "chain-bypass+pldmgr.txt", "Gen3 or Gen4 · fw 7.00–13.60"),
-    ("JB + M2 Linux boot", "chain-linux.txt", "only for a PS5-formatted Gen4 · fw 2.00–13.60"),
-    ("JB + USB Linux boot", "chain-usb.txt", "fw 2.00–13.60"),
-    ("JB + Pldmgr", "chain-pldmgr.txt", "fw 2.00–13.60"),
+    ("JB + M2 Linux boot", "chain-linux.txt", "only for a PS5-formatted Gen4 · fw 4.00–13.60"),
+    ("JB + USB Linux boot", "chain-usb.txt", "fw 4.00–13.60"),
+    ("JB + Pldmgr", "chain-pldmgr.txt", "fw 4.00–13.60"),
 ]
 
 def adb(*args, su=False, timeout=15):

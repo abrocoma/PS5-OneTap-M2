@@ -10,9 +10,9 @@ Chain files live on the phone at `/data/local/tmp/ps5onetap/chains/`. Switch by 
 |---|---|---|---|
 | `chain-bypass+linux.txt` | bypass → m2loader | rejected M.2 (Gen3/Gen4) → straight into Linux | 7.00–13.60 |
 | `chain-bypass+pldmgr.txt` | bypass → pldmgr | rejected M.2, then Payload Manager on the PS5 | 7.00–13.60 |
-| `chain-linux.txt` | m2loader (no bypass) | PS5-accepted/formatted M.2 → Linux | 2.00–13.60 |
-| `chain-usb.txt` | usbloader | Linux from a flashed CachyOS USB drive | 2.00–13.60 |
-| `chain-pldmgr.txt` | autoloader-std → pldmgr | normal jailbreak, no bypass | 2.00–13.60 |
+| `chain-linux.txt` | m2loader (no bypass) | PS5-accepted/formatted M.2 → Linux | 4.00–13.60 |
+| `chain-usb.txt` | usbloader | Linux from a flashed CachyOS USB drive | 4.00–13.60 |
+| `chain-pldmgr.txt` | autoloader-std → pldmgr | normal jailbreak, no bypass | 4.00–13.60 |
 
 The M.2 bypass is experimental and Linux-only (see the README).
 

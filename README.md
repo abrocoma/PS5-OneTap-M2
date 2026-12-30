@@ -26,7 +26,7 @@ A small packaging over existing phone-based PS5 jailbreak tools that:
 
 - **Rooted Android phone**, arm64, Android 8+. Magisk/KernelSU.
 - **BluDroid** app installed (edikiuspy's release — [download here](https://github.com/edikiuspy/BluDroid/releases))
-- **Jailbroken PS5.** The blu-point exploit supports firmware 2.00–13.60, but **the M.2 bypass itself is firmware 7.00–13.60** (experimental, Linux-only; lower firmwares pending).
+- **Jailbroken PS5, firmware 4.00–13.60.** The PS5's M.2 expansion slot only works from firmware 4.00, so that's the floor for anything here. **The M.2 bypass itself is firmware 7.00–13.60** (experimental, Linux-only; lower firmwares pending).
 - **PS5 Linux already installed** on the M.2 drive — via [PS5-CachyOS](https://github.com/abrocoma/PS5-CachyOS) + [PS5-Linux-Flasher](https://github.com/abrocoma/PS5-Linux-Flasher).
 - **Starter files** on PS5 internal (`/data/ps5-linux/`) — installed by [Linux Flasher](https://github.com/abrocoma/PS5-Linux-Flasher) → **M.2 Setup**.
 - A Linux PC (or any Linux desktop) with `adb` for the initial setup.
@@ -69,7 +69,7 @@ adb shell "su -c 'cp /data/local/tmp/ps5onetap/chains/chain-CHAINNAME.txt \
 |---|---|---|
 | **chain-bypass+linux.txt** (default) | bypass → m2loader → Linux | Rejected M.2 (needs the bypass), fw 7.00–13.60 |
 | **chain-bypass+pldmgr.txt** | bypass → pldmgr on the PS5 | Rejected M.2, then launch payloads from the console, fw 7.00–13.60 |
-| **chain-linux.txt** | m2loader → Linux (no bypass) | PS5-accepted/formatted M.2 with our setup, fw 2.00–13.60 |
+| **chain-linux.txt** | m2loader → Linux (no bypass) | PS5-accepted/formatted M.2 with our setup, fw 4.00–13.60 |
 | **chain-usb.txt** | usbloader → Linux from USB | Boot from a flashed CachyOS USB drive |
 | **chain-pldmgr.txt** | standard autoloader → pldmgr → jailbroken PS5 home | Normal boot, want PS5 OS jailbroken |
 

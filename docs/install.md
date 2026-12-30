@@ -9,7 +9,7 @@
 - USB debugging enabled.
 
 ### On the PS5
-- Firmware 2.00 – 13.60 for the jailbreak itself; **the M.2 bypass is firmware 7.00 – 13.60** (experimental, Linux-only)
+- Firmware 4.00 – 13.60 for the jailbreak itself; **the M.2 bypass is firmware 7.00 – 13.60** (experimental, Linux-only)
 - Jailbreak-ready (not required for install, but needed for actual use)
 - Linux already installed on the M.2 drive
 - Starter files installed in `/data/ps5-linux/` (done by Linux Flasher's "M.2 Setup")
