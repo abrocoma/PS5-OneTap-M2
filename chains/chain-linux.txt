@@ -1,0 +1,5 @@
+# Linux from the internal M.2, NO bypass.
+# For a PS5-ACCEPTED M.2 (e.g. a formatted Gen4) that already has our
+# m2linux setup. Jailbreak -> push m2loader -> kexec into Linux.
+# No gen4-bypasser: the drive is already accepted, so nothing to bypass.
+m2loader.elf

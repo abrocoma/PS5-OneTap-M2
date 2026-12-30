@@ -2,7 +2,7 @@
 
 **One-tap boot into Linux on a rejected M.2 drive, from your phone — no PC needed per boot.**
 
-Works for Gen3 and Gen4 M.2 drives the PS5 refuses as "incompatible", on firmware up to 13.60. Also includes a standard phone-jailbreak chain and a USB-boot chain for normal use.
+Works on M.2 drives the PS5 rejects as "incompatible" (e.g. a Gen3 drive), on **firmware 7.00–13.60**. The bypass is **experimental and Linux-only** — the drive becomes accessible from Linux, not from the PS5 OS. Also includes a standard phone-jailbreak chain and a USB-boot chain for normal use.
 
 ![Chain switcher app](docs/images/switcher.png)
 
@@ -26,7 +26,7 @@ A small packaging over existing phone-based PS5 jailbreak tools that:
 
 - **Rooted Android phone**, arm64, Android 8+. Magisk/KernelSU.
 - **BluDroid** app installed (edikiuspy's release — [download here](https://github.com/edikiuspy/BluDroid/releases))
-- **Jailbroken PS5**, firmware 2.00 – 13.60.
+- **Jailbroken PS5.** The blu-point exploit supports firmware 2.00–13.60, but **the M.2 bypass itself is firmware 7.00–13.60** (experimental, Linux-only; lower firmwares pending).
 - **PS5 Linux already installed** on the M.2 drive — via [PS5-CachyOS](https://github.com/abrocoma/PS5-CachyOS) + [PS5-Linux-Flasher](https://github.com/abrocoma/PS5-Linux-Flasher).
 - **Starter files** on PS5 internal (`/data/ps5-linux/`) — installed by [Linux Flasher](https://github.com/abrocoma/PS5-Linux-Flasher) → **M.2 Setup**.
 - A Linux PC (or any Linux desktop) with `adb` for the initial setup.
@@ -67,7 +67,9 @@ adb shell "su -c 'cp /data/local/tmp/ps5onetap/chains/chain-CHAINNAME.txt \
 
 | Chain | What it does | When |
 |---|---|---|
-| **chain-bypass+linux.txt** (default) | bypass → m2loader → Linux | Rejected M.2 with our starters installed |
+| **chain-bypass+linux.txt** (default) | bypass → m2loader → Linux | Rejected M.2 (needs the bypass), fw 7.00–13.60 |
+| **chain-linux.txt** | m2loader → Linux (no bypass) | PS5-accepted/formatted M.2 with our setup, fw 2.00–13.60 |
+| **chain-bypass-only.txt** | bypass only, leaves elfldr on 9021 | Unlock a rejected M.2, then push a payload by hand |
 | **chain-pldmgr.txt** | standard autoloader → pldmgr → jailbroken PS5 home | Normal boot, want PS5 OS jailbroken |
 | **chain-usb.txt** | usbloader → Linux from USB | Boot from a flashed CachyOS USB drive |
 

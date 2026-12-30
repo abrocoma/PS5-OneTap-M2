@@ -1,0 +1,7 @@
+# JB + bypass, then start pldmgr (Payload Manager) on the PS5.
+# gen4-bypasser (pushed as autoloader.elf) unlocks the rejected M.2 and the
+# console boots normally; after a short delay autoloader-std starts pldmgr so
+# you can launch payloads (e.g. testflasher) from the PS5 screen.
+autoloader.elf
+!3000
+autoloader-std.elf

@@ -1,0 +1,5 @@
+# Bypass only: push gen4-bypasser (as autoloader.elf) and stop.
+# Leaves the modified wobkot-elfldr listening on 9021 so you can push
+# another payload by hand, e.g. from a PC:  nc -q0 <PS5_IP> 9021 < testflasher.elf
+# Use for the M.2 read test (testflasher) or any manual post-bypass payload.
+autoloader.elf

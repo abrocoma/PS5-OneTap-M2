@@ -10,10 +10,13 @@ PKG = "com.edikiuspy.ps5blu"
 APP = f"/data/data/{PKG}/files/ps5blu/app"
 BK  = "/data/local/tmp/ps5onetap/chains"
 
+# (label, chain filename, firmware region)
 CHAINS = [
-    ("Bypass + Linux  (rejected M.2 → Linux)", "chain-bypass+linux.txt"),
-    ("Pldmgr          (normal jailbreak)",     "chain-pldmgr.txt"),
-    ("USB             (Linux from USB drive)", "chain-usb.txt"),
+    ("JB + Bypass + M2 Linux boot", "chain-bypass+linux.txt", "rejected M.2 (Gen3 or Gen4) · fw 7.00–13.60"),
+    ("JB + Bypass + Pldmgr", "chain-bypass+pldmgr.txt", "Gen3 or Gen4 · fw 7.00–13.60"),
+    ("JB + M2 Linux boot", "chain-linux.txt", "only for a PS5-formatted Gen4 · fw 2.00–13.60"),
+    ("JB + USB Linux boot", "chain-usb.txt", "fw 2.00–13.60"),
+    ("JB + Pldmgr", "chain-pldmgr.txt", "fw 2.00–13.60"),
 ]
 
 def adb(*args, su=False, timeout=15):
@@ -37,8 +40,14 @@ def detect_device():
             return line.split("\t")[0]
     return None
 
+# The app dir is SELinux app_data_file with per-app MLS categories, so root
+# (magisk domain) can neither read nor write chain.txt directly. Act AS the
+# app's own uid instead. Resolve the uid via pm (not blocked by the app label).
+APPUID = f"$(pm list packages -U {PKG} | sed -n 's/.*uid://p')"
+
 def current_chain():
-    ok, out = adb("shell", "su", "-c", f"head -1 {APP}/chain.txt 2>/dev/null")
+    ok, out = adb("shell", "su", "-c",
+                  f"U={APPUID}; su $U -c 'head -1 {APP}/chain.txt 2>/dev/null'")
     if not ok or not out:
         return "?"
     return out.strip().lstrip("# ")[:60]
@@ -47,7 +56,7 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("PS5-OneTap-M2")
-        self.geometry("520x370")
+        self.geometry("540x560")
         self.resizable(False, False)
 
         ttk.Label(self, text="PS5-OneTap-M2",
@@ -59,10 +68,12 @@ class App(tk.Tk):
 
         frm = ttk.Frame(self); frm.pack(pady=14, padx=20, fill="x")
         self.buttons = []
-        for label, fname in CHAINS:
+        for label, fname, fw in CHAINS:
             b = ttk.Button(frm, text=label, width=48,
                            command=lambda f=fname, l=label: self.switch(f, l))
-            b.pack(pady=4, fill="x")
+            b.pack(pady=(6, 0), fill="x")
+            ttk.Label(frm, text=fw, foreground="#777", font=("Sans", 8),
+                      anchor="center", justify="center").pack(pady=(0, 2), fill="x")
             self.buttons.append(b)
 
         ttk.Separator(self, orient="horizontal").pack(fill="x", padx=16, pady=8)
@@ -104,9 +115,10 @@ class App(tk.Tk):
     def switch(self, fname, label):
         def work():
             self.say(f"→ switching to {label}")
-            ok, out = adb("shell", "su", "-c",
-                          f"cp -f {BK}/{fname} {APP}/chain.txt && "
-                          f"chown u0_a250:u0_a250 {APP}/chain.txt && chmod 644 {APP}/chain.txt && echo OK")
+            # Write chain.txt AS the app uid (see APPUID note above).
+            inner = (f"U={APPUID}; su $U -c 'cp -f {BK}/{fname} {APP}/chain.txt && "
+                     f"chmod 644 {APP}/chain.txt' && echo OK")
+            ok, out = adb("shell", "su", "-c", inner)
             if ok and "OK" in out:
                 self.say("   done.")
                 self.active.configure(text=f"Active: {label}")
