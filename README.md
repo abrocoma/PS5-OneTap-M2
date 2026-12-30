@@ -27,8 +27,8 @@ A small packaging over existing phone-based PS5 jailbreak tools that:
 - **Rooted Android phone**, arm64, Android 8+. Magisk/KernelSU.
 - **BluDroid** app installed (edikiuspy's release — [download here](https://github.com/edikiuspy/BluDroid/releases))
 - **Jailbroken PS5**, firmware 2.00 – 13.60.
-- **PS5 Linux already installed** on the M.2 drive (via PS5-CachyOS/PS5-Linux-Flasher).
-- **Starter files** on PS5 internal (`/data/ps5-linux/`) — installed by Flasher's "M.2 Setup".
+- **PS5 Linux already installed** on the M.2 drive — via [PS5-CachyOS](https://github.com/abrocoma/PS5-CachyOS) + [PS5-Linux-Flasher](https://github.com/abrocoma/PS5-Linux-Flasher).
+- **Starter files** on PS5 internal (`/data/ps5-linux/`) — installed by [Linux Flasher](https://github.com/abrocoma/PS5-Linux-Flasher) → **M.2 Setup**.
 - A Linux PC (or any Linux desktop) with `adb` for the initial setup.
 
 ## Install
