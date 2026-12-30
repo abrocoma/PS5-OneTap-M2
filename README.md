@@ -68,6 +68,7 @@ adb shell "su -c 'cp /data/local/tmp/ps5onetap/chains/chain-CHAINNAME.txt \
 | Chain | What it does | When |
 |---|---|---|
 | **chain-bypass+linux.txt** (default) | bypass → m2loader → Linux | Rejected M.2 (needs the bypass), fw 7.00–13.60 |
+| **chain-bypass+pldmgr.txt** | bypass → pldmgr on the PS5 | Rejected M.2, then launch payloads from the console, fw 7.00–13.60 |
 | **chain-linux.txt** | m2loader → Linux (no bypass) | PS5-accepted/formatted M.2 with our setup, fw 2.00–13.60 |
 | **chain-bypass-only.txt** | bypass only, leaves elfldr on 9021 | Unlock a rejected M.2, then push a payload by hand |
 | **chain-pldmgr.txt** | standard autoloader → pldmgr → jailbroken PS5 home | Normal boot, want PS5 OS jailbroken |
