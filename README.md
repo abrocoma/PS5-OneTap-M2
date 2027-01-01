@@ -4,7 +4,7 @@
 
 Works on M.2 drives the PS5 rejects as "incompatible" (e.g. a Gen3 drive), on **firmware 7.00–13.60**. The bypass is **experimental and Linux-only** — the drive becomes accessible from Linux, not from the PS5 OS. Also includes a standard phone-jailbreak chain and a USB-boot chain for normal use.
 
-![Chain switcher app](docs/images/switcher.png)
+<p align="center"><img src="docs/images/switcher.png" alt="Chain switcher app" width="460"></p>
 
 ## What this is
 
@@ -61,15 +61,23 @@ The installer will:
 
 **3. Reboot the phone once** so Magisk loads the `bludroid-su` module.
 
+**4. Configure BluDroid (once).** Open BluDroid and set:
+- **Firmware** — your PS5's firmware (e.g. `13.60`)
+- **Interface** — your phone's hotspot AP interface (often `wlan1` or `ap0`)
+- **Target IP** — the PS5's IP address on your hotspot
+
+  To find the IP: on a **normal** boot, connect the PS5 to the phone's hotspot (PS5 *Settings → Network*), then read its address under *Settings → Network → Connection Status* (or your phone's hotspot "connected devices" list). The PS5 keeps that address and auto-reconnects next time — if your phone allows it, reserve/pin the IP so it never changes.
+
 > Offline PC? You can pre-place the three upstream loaders in `binaries/` yourself — [binaries/README.md](binaries/) lists the exact files and versions — and the installer will skip the download.
 
 ## Use (every boot — phone only, no PC)
 
-1. Insert your rejected M.2 → the PS5 shows the "incompatible M.2 drive" screen.
-2. Turn on your phone's **Wi-Fi hotspot**.
-3. Make sure the PS5 is saved to that hotspot (do this once on a normal boot — the PS5 auto-reconnects afterwards).
-4. Open **BluDroid** → tap **Run**.
-5. ~25 seconds later, Linux boots on the rejected M.2.
+1. Turn on your phone's **Wi-Fi hotspot**.
+2. **Power on the PS5 with the rejected M.2 inserted** → it joins the hotspot and shows the "incompatible M.2 drive" screen.
+3. Open **BluDroid** → tap **Run**.
+4. ~25 seconds later, Linux boots on the rejected M.2.
+
+> First time only: make sure the PS5 is actually saved to the hotspot and its IP is set in BluDroid (setup step 4), so it reconnects on its own every boot after.
 
 Want to change which chain runs, or set the Linux VRAM size? Use the desktop switcher (below).
 
