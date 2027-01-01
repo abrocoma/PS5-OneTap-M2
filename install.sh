@@ -79,6 +79,9 @@ say "Applying everything with root"
 adb shell su -c "
 set -eu
 P=$PKG; A=$APP
+# Resolve BluDroid's app uid (varies per phone) instead of hardcoding it
+U=\$(pm list packages -U \$P | sed -n 's/.*uid://p')
+[ -n \"\$U\" ] || { echo '[-] could not resolve BluDroid uid'; exit 1; }
 # Place binaries
 cp /sdcard/.ps5onetap.autoloader.elf       \$A/app/autoloader.elf
 cp /sdcard/.ps5onetap.wobkot-elfldr.elf    \$A/app/ps5-blu-point/external/wobkot-elfldr.elf
@@ -103,7 +106,7 @@ done
 cp /data/local/tmp/ps5onetap/chains/chain-bypass+linux.txt \$A/app/chain.txt
 
 # Fix perms
-chown -R u0_a250:u0_a250 \$A/app/autoloader.elf \$A/app/m2loader.elf \
+chown -R \$U:\$U \$A/app/autoloader.elf \$A/app/m2loader.elf \
   \$A/app/usbloader.elf \$A/app/autoloader-std.elf \$A/app/chain.txt \
   \$A/app/blu_autoload.py \$A/app/ps5-blu-point/external/wobkot-elfldr.elf
 chmod 644 \$A/app/*.elf \$A/app/chain.txt \$A/app/blu_autoload.py
