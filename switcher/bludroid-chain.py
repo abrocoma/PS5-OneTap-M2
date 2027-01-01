@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """BluDroid chain switcher — pick which chain BluDroid pushes, from Linux."""
 
+import os
 import tkinter as tk
 from tkinter import ttk, messagebox
 import subprocess
@@ -18,6 +19,13 @@ CHAINS = [
     ("JB + USB Linux boot", "chain-usb.txt", "fw 4.00–13.60"),
     ("JB + Pldmgr", "chain-pldmgr.txt", "fw 4.00–13.60"),
 ]
+
+# GPU VRAM for Linux, for the chains that start it from the M.2. The chosen size
+# is sent to the PS5 as a tiny payload before m2loader, which reads it.
+VRAM_CHAINS = ("chain-bypass+linux.txt", "chain-linux.txt")
+VRAM = [("Keep current", None), ("512 MB", 512), ("2 GB", 2048),
+        ("4 GB", 4096), ("6 GB", 6144), ("8 GB", 8192)]
+PAYLOADS = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "payload")
 
 def adb(*args, su=False, timeout=15):
     """Run an adb command, return (ok, stdout+stderr)."""
@@ -52,11 +60,30 @@ def current_chain():
         return "?"
     return out.strip().lstrip("# ")[:60]
 
+def switch_chain(fname, mb=None):
+    """Make fname the active chain, with a VRAM step first if mb is set."""
+    src, dst, extra = f"{BK}/{fname}", f"{APP}/chain.txt", ""
+    build = f"cp -f {src} {dst}"
+    if mb and fname in VRAM_CHAINS:
+        elf = f"setvram-{mb}.elf"
+        tmp = f"/data/local/tmp/{elf}"
+        ok, out = adb("push", os.path.join(PAYLOADS, elf), tmp)
+        if not ok:
+            return False, out
+        adb("shell", "chmod", "644", tmp)
+        # keep the comment on line 1: current_chain() shows it
+        build = (f"cp -f {tmp} {APP}/{elf} && chmod 644 {APP}/{elf} && "
+                 f"{{ head -n 1 {src}; echo {elf}; tail -n +2 {src}; }} > {dst}")
+    # Write chain.txt AS the app uid (see APPUID note above).
+    ok, out = adb("shell", "su", "-c",
+                  f"U={APPUID}; su $U -c '{build} && chmod 644 {dst}' && echo OK")
+    return ok and "OK" in out, out
+
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("PS5-OneTap-M2")
-        self.geometry("540x560")
+        self.geometry("600x640")
         self.resizable(False, False)
 
         ttk.Label(self, text="PS5-OneTap-M2",
@@ -75,6 +102,14 @@ class App(tk.Tk):
             ttk.Label(frm, text=fw, foreground="#777", font=("Sans", 8),
                       anchor="center", justify="center").pack(pady=(0, 2), fill="x")
             self.buttons.append(b)
+
+        vrow = ttk.Frame(self); vrow.pack()
+        ttk.Label(vrow, text="Linux VRAM (M2 Linux boot only):").grid(row=0, column=0, padx=4)
+        self.vram = ttk.Combobox(vrow, values=[v[0] for v in VRAM], state="readonly", width=13)
+        self.vram.current(0)
+        self.vram.grid(row=0, column=1, padx=4)
+        ttk.Label(self, text="choose it first, then press a chain above", foreground="#777",
+                  font=("Sans", 8)).pack()
 
         ttk.Separator(self, orient="horizontal").pack(fill="x", padx=16, pady=8)
         self.active = ttk.Label(self, text="Active: (?)", font=("Sans", 10))
@@ -113,13 +148,13 @@ class App(tk.Tk):
         threading.Thread(target=work, daemon=True).start()
 
     def switch(self, fname, label):
+        size, mb = VRAM[self.vram.current()]
+        if mb and fname in VRAM_CHAINS:
+            label += f", VRAM {size}"
         def work():
             self.say(f"→ switching to {label}")
-            # Write chain.txt AS the app uid (see APPUID note above).
-            inner = (f"U={APPUID}; su $U -c 'cp -f {BK}/{fname} {APP}/chain.txt && "
-                     f"chmod 644 {APP}/chain.txt' && echo OK")
-            ok, out = adb("shell", "su", "-c", inner)
-            if ok and "OK" in out:
+            ok, out = switch_chain(fname, mb)
+            if ok:
                 self.say("   done.")
                 self.active.configure(text=f"Active: {label}")
             else:

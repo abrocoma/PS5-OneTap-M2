@@ -73,6 +73,16 @@ adb shell "su -c 'cp /data/local/tmp/ps5onetap/chains/chain-CHAINNAME.txt \
 | **chain-usb.txt** | usbloader → Linux from USB | Boot from a flashed CachyOS USB drive |
 | **chain-pldmgr.txt** | standard autoloader → pldmgr → jailbroken PS5 home | Normal boot, want PS5 OS jailbroken |
 
+## Linux VRAM
+
+The switcher app can also set how much memory the GPU gets in Linux. Pick a size under **Linux VRAM**, then press one of the two **M2 Linux boot** chains. The phone sends a tiny payload before `m2loader.elf`, which writes `/data/ps5-linux/vram.txt` on the PS5.
+
+- The size is set again at every start with that chain. **Keep current** leaves the PS5's own setting alone from then on.
+- Needs the starter files on the PS5 (Linux Flasher → **M.2 Setup**).
+- A Linux USB drive plugged into the PS5 has priority: m2loader then uses the `vram.txt` on that drive.
+
+The payloads ship prebuilt in `payload/` (one `setvram-<size>.elf` per size, our own code — unlike the upstream loaders in `binaries/`, which you download). To rebuild them yourself: `cd payload && make PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk`.
+
 ## Credits
 
 All the heavy lifting is upstream — we're a packaging layer.
