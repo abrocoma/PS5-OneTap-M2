@@ -24,41 +24,64 @@ A small packaging over existing phone-based PS5 jailbreak tools that:
 
 ## Requirements
 
-- **Rooted Android phone**, arm64, Android 8+. Magisk/KernelSU.
-- **BluDroid** app installed (edikiuspy's release — [download here](https://github.com/edikiuspy/BluDroid/releases))
-- **Jailbroken PS5, firmware 4.00–13.60.** The PS5's M.2 expansion slot only works from firmware 4.00, so that's the floor for anything here. **The M.2 bypass itself is firmware 7.00–13.60** (experimental, Linux-only; lower firmwares pending).
+**On the PS5**
+- **Jailbroken PS5, firmware 4.00–13.60.** The M.2 slot only works from firmware 4.00, so that's the floor for anything here. **The M.2 bypass itself is firmware 7.00–13.60** (experimental, Linux-only; lower firmwares pending).
 - **PS5 Linux already installed** on the M.2 drive — via [PS5-CachyOS](https://github.com/abrocoma/PS5-CachyOS) + [PS5-Linux-Flasher](https://github.com/abrocoma/PS5-Linux-Flasher).
 - **Starter files** on PS5 internal (`/data/ps5-linux/`) — installed by [Linux Flasher](https://github.com/abrocoma/PS5-Linux-Flasher) → **M.2 Setup**.
-- A Linux PC (or any Linux desktop) with `adb` for the initial setup.
+
+**On the phone**
+- **Rooted Android**, arm64, Android 8+ (Magisk or KernelSU).
+- **[BluDroid](https://github.com/edikiuspy/BluDroid/releases)** installed **and opened once** — the first launch unpacks the files the installer patches.
+- Root **granted to "Shell"** (Magisk → Superuser), and **USB debugging** on.
+
+**On the Linux PC (one-time setup only)**
+- `adb` and `curl` installed, plus an internet connection — `install.sh` downloads the upstream loaders for you.
 
 ## Install
+
+One-time setup from a Linux PC. You do **not** download any loaders by hand — the installer fetches them.
+
+**1. Prep the phone:** install BluDroid, **open it once** (let it finish loading, then close it), and in **Magisk → Superuser** grant root to **Shell**. Turn on **USB debugging** and plug the phone into the PC.
+
+**2. Clone and run the installer:**
 
 ```bash
 git clone https://github.com/abrocoma/PS5-OneTap-M2
 cd PS5-OneTap-M2
-# Drop the 5 upstream binaries into binaries/ (see binaries/README.md for links)
 ./install.sh
 ```
 
-The script:
-- Pushes the binaries into BluDroid's app directory
-- Patches `blu_autoload.py` to support multi-push via `chain.txt`
-- Installs a small Magisk module (`bludroid-su`) that adds `/system/bin/su` → `/product/bin/su` for phones where Magisk puts `su` elsewhere (needed on some OnePlus/OOS builds)
-- Sets the active chain to `bypass+linux`
+The installer will:
+- Check your setup (adb/curl present, phone connected, BluDroid installed + opened, root working)
+- **Download the three upstream loaders** — pinned to tested versions and checksum-verified — straight from their own release pages (our own two loaders already ship in `binaries/`; nothing to fetch by hand — see [binaries/README.md](binaries/))
+- Push all loaders into BluDroid's app directory
+- Patch `blu_autoload.py` to support multi-push via `chain.txt`
+- Install the `bludroid-su` Magisk module (maps `/system/bin/su` → `/product/bin/su` on phones — e.g. some OnePlus/OOS builds — that put `su` elsewhere)
+- Set the default chain to `bypass+linux`
 
-**Reboot the phone once** after install so Magisk picks up the module.
+**3. Reboot the phone once** so Magisk loads the `bludroid-su` module.
 
-## Use
+> Offline PC? You can pre-place the three upstream loaders in `binaries/` yourself — [binaries/README.md](binaries/) lists the exact files and versions — and the installer will skip the download.
 
-1. Insert your rejected M.2 → PS5 shows "incompatible M.2 drive" screen.
-2. Turn on your phone's Wi-Fi hotspot.
-3. Make sure your PS5 is saved to that hotspot (do this once on a normal boot — PS5 auto-reconnects).
+## Use (every boot — phone only, no PC)
+
+1. Insert your rejected M.2 → the PS5 shows the "incompatible M.2 drive" screen.
+2. Turn on your phone's **Wi-Fi hotspot**.
+3. Make sure the PS5 is saved to that hotspot (do this once on a normal boot — the PS5 auto-reconnects afterwards).
 4. Open **BluDroid** → tap **Run**.
 5. ~25 seconds later, Linux boots on the rejected M.2.
 
+Want to change which chain runs, or set the Linux VRAM size? Use the desktop switcher (below).
+
 ## Chain modes
 
-Switch which chain BluDroid runs with the included Linux desktop app (`switcher/bludroid-chain.py`) or by hand:
+Use the included Linux desktop app — plug in the phone and run:
+
+```bash
+python3 switcher/bludroid-chain.py     # needs python3 + tkinter + adb
+```
+
+Pick a chain (and optionally a **Linux VRAM** size) and it sets the active chain on the phone. Or do it by hand:
 
 ```bash
 adb shell "su -c 'cp /data/local/tmp/ps5onetap/chains/chain-CHAINNAME.txt \
@@ -81,7 +104,7 @@ The switcher app can also set how much memory the GPU gets in Linux. Pick a size
 - Needs the starter files on the PS5 (Linux Flasher → **M.2 Setup**).
 - A Linux USB drive plugged into the PS5 has priority: m2loader then uses the `vram.txt` on that drive.
 
-The payloads ship prebuilt in `payload/` (one `setvram-<size>.elf` per size, our own code — unlike the upstream loaders in `binaries/`, which you download). To rebuild them yourself: `cd payload && make PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk`.
+The payloads ship prebuilt in `payload/` (one `setvram-<size>.elf` per size — our own code, so they're committed here). To rebuild them yourself: `cd payload && make PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk`.
 
 ## Credits
 

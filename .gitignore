@@ -1,4 +1,8 @@
 __pycache__/
 *.pyc
-binaries/*.elf
+# Upstream loaders are fetched by install.sh, not committed (not ours to re-host).
+binaries/gen4-bypasser.elf
+binaries/wobkot-elfldr.elf
+binaries/autoloader-std.elf
 binaries/*.apk
+# m2loader.elf and usbloader.elf are ours and ARE committed (see binaries/).

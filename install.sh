@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# PS5-OneTap-M2 installer - run from a Linux PC with adb and the phone plugged in.
-# Needs the phone's "USB debugging" on and BluDroid already installed.
+# PS5-OneTap-M2 installer - run from a Linux PC with adb + curl and the phone plugged in.
+# Before running: USB debugging on, BluDroid installed AND opened once, root granted to Shell.
+# The three upstream loaders are downloaded automatically (pinned, checksum-verified);
+# our own loaders ship in binaries/.
 set -eu
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -10,7 +12,8 @@ APP=/data/data/$PKG/files/ps5blu
 say() { printf '\n==> %s\n' "$*"; }
 die() { printf '\n[-] %s\n' "$*" >&2; exit 1; }
 
-command -v adb >/dev/null || die "adb not installed. Install android-tools."
+command -v adb  >/dev/null || die "adb not installed. Install android-tools."
+command -v curl >/dev/null || die "curl not installed. Install curl (needed to fetch the upstream loaders)."
 adb devices | awk 'NR>1 && $2=="device"{found=1} END{exit !found}' \
   || die "No phone detected. Enable USB debugging + plug in."
 
@@ -18,24 +21,46 @@ adb devices | awk 'NR>1 && $2=="device"{found=1} END{exit !found}' \
 adb shell "pm list packages $PKG" | grep -q "$PKG" \
   || die "BluDroid not installed. Install PS5BluAutoloader*.apk from https://github.com/edikiuspy/BluDroid/releases first."
 
-# 2) Collect the binaries user downloaded next to this script
-need=(
-  "gen4-bypasser.elf       (from https://github.com/azurejelly/ps5-m2-gen4-bypass/releases, rename if needed)"
-  "wobkot-elfldr.elf       (from https://github.com/azurejelly/ps5-m2-gen4-bypass/releases)"
-  "autoloader-std.elf      (from https://github.com/itsPLK/ps5-unified-autoloader/releases, rename autoloader.elf -> autoloader-std.elf)"
-  "m2loader.elf            (from https://github.com/abrocoma/PS5-Linux-Flasher/releases)"
-  "usbloader.elf           (from https://github.com/abrocoma/PS5-Linux-Flasher/releases)"
-)
-missing=0
-for n in gen4-bypasser.elf wobkot-elfldr.elf autoloader-std.elf m2loader.elf usbloader.elf; do
-  [ -f "$HERE/binaries/$n" ] || { echo "   missing: binaries/$n"; missing=1; }
+# 1a) Root must be granted to the adb shell (everything below writes BluDroid's private dir)
+adb shell su -c id 2>/dev/null | grep -q 'uid=0' \
+  || die "No root via adb shell. In Magisk -> Superuser, grant root to 'Shell', then rerun."
+
+# 1b) BluDroid must have been opened once, so it has unpacked blu_autoload.py + its tree
+adb shell "su -c '[ -f $APP/app/blu_autoload.py ]'" \
+  || die "BluDroid has not unpacked its files yet. Open the BluDroid app once (let it load, then close it) and rerun."
+
+# 2) Loaders. Our own two (m2loader.elf, usbloader.elf) ship bundled in binaries/.
+#    The three upstream ones are fetched here, pinned to the exact tested versions,
+#    straight from their own release pages - we never re-host other people's binaries.
+BIN="$HERE/binaries"
+fetch() { # name  url  sha256
+  local dest="$BIN/$1" url="$2" sha="$3"
+  if [ -f "$dest" ] && printf '%s  %s' "$sha" "$dest" | sha256sum -c --status 2>/dev/null; then
+    echo "   have   $1"; return 0
+  fi
+  echo "   fetch  $1"
+  curl -fL --retry 3 -o "$dest" "$url" \
+    || die "download failed: $url
+Place $1 in binaries/ by hand (see binaries/README.md) and rerun."
+  printf '%s  %s' "$sha" "$dest" | sha256sum -c --status 2>/dev/null \
+    || die "checksum mismatch for $1 (expected $sha). Delete binaries/$1 and retry."
+}
+
+say "Fetching upstream loaders (pinned versions, checksum-verified)"
+fetch gen4-bypasser.elf \
+  "https://github.com/azurejelly/ps5-m2-gen4-bypass/releases/download/1.1.0-b1/gen4-bypasser-1.1.0-b1.elf" \
+  "bcaa7966f3bbae6f4744fa8053a76cbb1108f5cf85decf3906277fd1aba6c401"
+fetch wobkot-elfldr.elf \
+  "https://github.com/azurejelly/ps5-m2-gen4-bypass/releases/download/1.1.0-b1/wobkot-elfldr.elf" \
+  "71d8856f3eafe7e1504e0fc31e1c3812b07dd4652c3cc05c15eea74a92f28ee9"
+fetch autoloader-std.elf \
+  "https://github.com/itsPLK/ps5-unified-autoloader/releases/download/v0.1.8-eb06156/ps5-unified-autoloader-v0.1.8-eb06156.elf" \
+  "6396e3d4fd18c25dc2172b3550e6ff3dcd625f800b95295bf0b827a09c7069a1"
+
+# Our own bundled loaders - just confirm the repo shipped them
+for n in m2loader.elf usbloader.elf; do
+  [ -f "$BIN/$n" ] || die "missing bundled loader binaries/$n (incomplete clone?)."
 done
-if [ $missing -eq 1 ]; then
-  echo
-  echo "Place the following in binaries/ then rerun install.sh:"
-  for n in "${need[@]}"; do echo "   - $n"; done
-  exit 2
-fi
 
 say "Pushing binaries to BluDroid app dir"
 # gen4-bypasser is pushed as autoloader.elf (what BluDroid pushes by default -> chain.txt overrides)
